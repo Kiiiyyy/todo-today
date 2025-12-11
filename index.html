@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      background-color: #f7f9fc;
+      color: #333;
+      line-height: 1.6;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      color: #5d6afb;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #eaeef7;
+      font-weight: 600;
+    }
+    
+    /* Container untuk input dan filter */
+    .controls-container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      margin-bottom: 30px;
+    }
+    
+    .input-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .input-section input, 
+    .input-section select {
+      padding: 14px 18px;
+      border: 1px solid #e1e5f1;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      flex-grow: 1;
+      min-width: 200px;
+      background-color: #fafbfe;
+    }
+    
+    .input-section input:focus, 
+    .input-section select:focus {
+      outline: none;
+      border-color: #5d6afb;
+      box-shadow: 0 0 0 3px rgba(93, 106, 251, 0.1);
+    }
+    
+    #task-name {
+      flex-grow: 2;
+    }
+    
+    .input-section button {
+      background-color: #5d6afb;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 120px;
+    }
+    
+    .input-section button:hover {
+      background-color: #4a57e8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 10px rgba(93, 106, 251, 0.2);
+    }
+    
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .filter-section select {
+      padding: 12px 18px;
+      border: 1px solid #e1e5f1;
+      border-radius: 10px;
+      font-size: 15px;
+      background-color: #fafbfe;
+      flex-grow: 1;
+      min-width: 200px;
+    }
+    
+    /* Daftar tugas */
+    #task-list {
+      list-style-type: none;
+    }
+    
+    #task-list li {
+      background-color: white;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    #task-list li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .task-item {
+      flex-grow: 1;
+      margin-right: 20px;
+      min-width: 250px;
+    }
+    
+    .task-item strong {
+      font-size: 18px;
+      color: #3a3f6d;
+      display: block;
+      margin-bottom: 8px;
+    }
+    
+    .task-item br {
+      margin-bottom: 5px;
+      display: block;
+      content: "";
+    }
+    
+    /* Indikator tingkat kesulitan */
+    .task-item::after {
+      content: attr(data-level);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 15px;
+      vertical-align: middle;
+    }
+    
+    .task-item[data-level="Mudah"]::after {
+      background-color: #e8f7ee;
+      color: #2ecc71;
+    }
+    
+    .task-item[data-level="Sedang"]::after {
+      background-color: #fff8e8;
+      color: #f39c12;
+    }
+    
+    .task-item[data-level="Sulit"]::after {
+      background-color: #ffeaea;
+      color: #e74c3c;
+    }
+    
+    /* Tombol aksi */
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .edit-btn, .complete-btn, .delete-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .edit-btn {
+      background-color: #f0f3ff;
+      color: #5d6afb;
+    }
+    
+    .edit-btn:hover {
+      background-color: #e4e9ff;
+    }
+    
+    .complete-btn {
+      background-color: #e8f7ee;
+      color: #27ae60;
+    }
+    
+    .complete-btn:hover {
+      background-color: #d4f1e1;
+    }
+    
+    .delete-btn {
+      background-color: #ffeaea;
+      color: #e74c3c;
+    }
+    
+    .delete-btn:hover {
+      background-color: #ffd6d6;
+    }
+    
+    hr {
+      border: none;
+      height: 1px;
+      background-color: #f0f0f0;
+      margin: 15px 0 0 0;
+      width: 100%;
+    }
+    
+    /* Tugas selesai */
+    .task-item[style*="line-through"] {
+      opacity: 0.7;
+    }
+    
+    .task-item[style*="line-through"] strong {
+      color: #95a5a6;
+    }
+    
+    /* Responsif */
+    @media (max-width: 768px) {
+      .input-section, .filter-section {
+        flex-direction: column;
+      }
+      
+      .input-section input, 
+      .input-section select,
+      .filter-section select {
+        width: 100%;
+      }
+      
+      #task-list li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .task-item {
+        margin-right: 0;
+        margin-bottom: 15px;
+      }
+      
+      .action-buttons {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .edit-btn, .complete-btn, .delete-btn {
+        flex-grow: 1;
+        text-align: center;
+      }
+    }
+    
+    /* Placeholder styling */
+    ::placeholder {
+      color: #a0a6c0;
+    }
+    
+    /* Date input khusus styling */
+    input[type="date"] {
+      position: relative;
+    }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.6;
+      cursor: pointer;
+    }
+    
+    /* Status kosong */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #95a5a6;
+      font-size: 18px;
+    }
+    
+    .empty-state::before {
+      content: "📝";
+      font-size: 50px;
+      display: block;
+      margin-bottom: 15px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Manajemen Tugas</h1>
+  
+  <div class="controls-container">
+    <div class="input-section">
+      <input id="task-name" type="text" placeholder="Nama tugas...">
+      <input id="task-deadline" type="date">
+      
+      <select id="task-level">
+        <option value="">Tingkat Kesulitan</option>
+        <option value="Mudah">Mudah</option>
+        <option value="Sedang">Sedang</option>
+        <option value="Sulit">Sulit</option>
+      </select>
+
+      <button onclick="addTask()">Tambah</button>
+    </div>
+    
+    <div class="filter-section">
+      <select id="filter-level" onchange="applyFilter()">
+        <option value="all">Kesulitan: Semua</option>
+        <option value="Mudah">Mudah</option>
+        <option value="Sedang">Sedang</option>
+        <option value="Sulit">Sulit</option>
+      </select>
+      
+      <select id="filter-deadline" onchange="applyFilter()">
+        <option value="none">Deadline: Default</option>
+        <option value="nearest">Terdekat</option>
+        <option value="farthest">Terjauh</option>
+      </select>
+    </div>
+  </div>
+  
+  <ul id="task-list"></ul>
+
+  <script src="app.js"></script>
+  <script>
+    // Fungsi renderTasks yang sudah ada perlu sedikit dimodifikasi untuk menambahkan atribut data-level
+    // Tapi karena kita tidak boleh mengubah app.js, kita akan menambahkan sedikit kode di sini
+    // untuk memastikan elemen task-item memiliki atribut data-level yang sesuai
+    
+    // Simpan referensi ke fungsi renderTasks asli
+    const originalRenderTasks = window.renderTasks;
+    
+    // Override fungsi renderTasks untuk menambahkan atribut data-level
+    window.renderTasks = function() {
+      originalRenderTasks();
+      
+      // Setelah render, tambahkan atribut data-level ke setiap task-item
+      setTimeout(() => {
+        const taskItems = document.querySelectorAll('.task-item');
+        taskItems.forEach(item => {
+          const text = item.textContent;
+          if (text.includes('Kesulitan:')) {
+            const level = text.split('Kesulitan:')[1].trim();
+            item.setAttribute('data-level', level);
+          }
+        });
+      }, 0);
+    };
+    
+    // Panggil renderTasks untuk inisialisasi
+    if (window.tasks && window.tasks.length === 0) {
+      // Tambahkan placeholder jika tidak ada tugas
+      const taskList = document.getElementById('task-list');
+      if (taskList.children.length === 0) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'empty-state';
+        emptyState.textContent = 'Belum ada tugas. Tambahkan tugas pertama Anda!';
+        taskList.appendChild(emptyState);
+      }
+    }
+    
+    // Panggil applyFilter untuk inisialisasi
+    if (window.applyFilter) {
+      window.applyFilter();
+    }
+  </script>
+</body>
+</html>
